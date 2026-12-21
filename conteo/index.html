@@ -177,7 +177,7 @@ function itemHTML(p,al){
   const ix=REG.push(p)-1;return `<button class="it" onclick="abrirItem(${ix})"><span class="nm">${esc(p.n)}${al?`<span class="al">buscaste "${esc(al)}"</span>`:''}${p.s!==S.sector?`<span class="al" style="color:#6b6b6b">${esc(p.s)}</span>`:''}${det?`<span class="al" style="color:#6b6b6b">${esc(det)}</span>`:''}${p.nuevo?'<span class="al">agregado</span>':''}</span>
     <span class="q ${t==null?'vacio':''}">${t==null?'—':fmt(t)}<span class="u">${esc(p.u||'')}</span></span></button>`;
 }
-function renderSector(A){
+function renderSector(A,soloLista){
   REG.length=0;
   const sec=S.sector;const ps=prodsDe(sec).concat(nuevosDe(sec));
   let body='';
@@ -185,8 +185,11 @@ function renderSector(A){
   if(res){body=res.length?'<div class="list">'+res.map(r=>itemHTML(r.p,r.al)).join('')+'</div>':'<p class="muted">No encontré nada. Podés agregarlo abajo.</p>'}
   else{let g=null;const parts=[];let cur=[];ps.forEach(p=>{if(p.g!==g){if(cur.length)parts.push('<div class="list">'+cur.join('')+'</div>');cur=[];g=p.g;parts.push('<div class="grp">'+esc(g.replace(/^Vinos — /,''))+'</div>')}cur.push(itemHTML(p))});if(cur.length)parts.push('<div class="list">'+cur.join('')+'</div>');body=parts.join('')}
   const hechos=ps.filter(p=>totalDe(p)!=null).length;
-  A.innerHTML=`<div class="search"><input type="text" id="q" placeholder="Buscar producto (ej. maicena, pist, entraña)" value="${esc(S.q)}" oninput="S.q=this.value;renderSector(document.getElementById('app'));setTimeout(()=>{const i=document.getElementById('q');i.focus();i.setSelectionRange(i.value.length,i.value.length)},0)"></div>
-   <div class="between small muted" style="display:flex;justify-content:space-between"><span><b>${esc(sec)}</b></span><span>${hechos} de ${ps.length} contados</span></div>${body}
+  const inner=`<div class="between small muted" style="display:flex;justify-content:space-between"><span><b>${esc(sec)}</b></span><span>${hechos} de ${ps.length} contados</span></div>${body}`;
+  const sb=document.getElementById('secBody');
+  if(soloLista&&sb&&document.getElementById('q')){sb.innerHTML=inner;return}
+  A.innerHTML=`<div class="search"><input type="text" id="q" placeholder="Buscar producto (ej. maicena, pist, entraña)" value="${esc(S.q)}" oninput="S.q=this.value;renderSector(document.getElementById('app'),true)"></div>
+   <div id="secBody">${inner}</div>
    <div style="height:12px"></div><button class="btn ghost" onclick="agregar()">+ Agregar un producto que no está</button>`;
   bar(`<button class="btn ghost" style="flex:1" onclick="volver()">← Sectores</button><button class="btn rust" style="flex:1" onclick="terminar()">Terminé este sector</button>`);
 }
