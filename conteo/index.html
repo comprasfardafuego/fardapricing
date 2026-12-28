@@ -243,15 +243,15 @@ function abrirItem(ix){
 function dibujarMod(){
   const m=S.mod,p=m.p;const expr=m.vals[m.lug]||'';let v=evalExpr(expr);const conv=m.gr&&v!=null?Math.round(v)/1000:null;
   const otros=cargasDe(p).filter(c=>c.persona!==S.persona).map(c=>esc(c.persona)+(c.lugar?' ('+esc(c.lugar)+')':'')+': '+fmt(c.cantidad)).join(' · ');
-  const keys=['7','8','9','⌫','4','5','6','+','1','2','3',',','0','00','C','ok'];
+  const keys=['7','8','9','⌫','4','5','6','+','1','2','3','×','0',',','C','ok'];
   document.getElementById('sheet').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><h3>${esc(p.n)}</h3><div class="muted small">${esc(p.s)} · unidad: <b>${esc(p.u||'—')}</b></div></div><button onclick="cerrarMod()" style="font-size:1.6rem;line-height:1">×</button></div>
    ${m.lugares.length>1?'<div class="lug">'+m.lugares.map(l=>`<button class="${l===m.lug?'on':''}" onclick="S.mod.lug='${esc(l)}';dibujarMod()">${esc(l)}<br><b>${m.vals[l]?fmt(evalExpr(m.vals[l])):'—'}</b></button>`).join('')+'</div>':''}
    <div class="disp sel">${esc(expr)||'<span class="muted" style="font-weight:400;font-size:1rem">escribí la cantidad</span>'}</div>
-   <div class="tot">${v!=null&&/[+*]/.test(expr)?'= '+fmt(v)+' ':''}${conv!=null?'→ '+fmt(conv)+' kg':''}</div>
+   <div class="tot">${v!=null&&/[+*×]/.test(expr)?'= '+fmt(v)+' ':''}${conv!=null?'→ '+fmt(conv)+' kg':''}</div>
    ${(p.u==='kg'||p.u==='lt'||p.u==='')?`<div class="toggle"><button class="${!m.gr?'on':''}" onclick="S.mod.gr=false;dibujarMod()">${p.u==='lt'?'litros':'kilos'}</button><button class="${m.gr?'on':''}" onclick="S.mod.gr=true;dibujarMod()">${p.u==='lt'?'ml':'gramos'}</button></div>`:''}
    ${otros?`<div class="otros">También cargaron: ${otros}</div>`:''}
-   <div class="keys">${keys.map(k=>k==='ok'?`<button class="ok" onclick="guardarItem()">Guardar</button>`:`<button class="${'+⌫C,'.includes(k)?'op':''}" onclick="tecla('${k}')">${k}</button>`).join('')}</div>
-   <p class="muted small" style="margin:10px 0 0">0 = no hay. Para sumar usá +. Ej: 18+60.</p>`;
+   <div class="keys">${keys.map(k=>k==='ok'?`<button class="ok" onclick="guardarItem()">Guardar</button>`:`<button class="${'+⌫C,×'.includes(k)?'op':''}" onclick="tecla('${k}')">${k}</button>`).join('')}</div>
+   <p class="muted small" style="margin:10px 0 0">0 = no hay. Sumá con + y multiplicá con ×. Ej: 18+60 · 8×0,75 (8 botellas de 750).</p>`;
 }
 function tecla(k){const m=S.mod;let e=m.vals[m.lug]||'';if(k==='⌫')e=e.slice(0,-1);else if(k==='C')e='';else e+=k;m.vals[m.lug]=e;dibujarMod()}
 function cerrarMod(){document.getElementById('modal').classList.add('hide');S.mod=null}
